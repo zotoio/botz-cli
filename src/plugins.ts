@@ -1,7 +1,7 @@
 import { readFileSync, readdirSync, realpathSync } from 'node:fs';
 import { delimiter, dirname, isAbsolute, join, relative, resolve } from 'node:path';
 import { homedir } from 'node:os';
-import { catalog, validName } from './catalog.js';
+import { catalog, discoverablePathPluginName } from './catalog.js';
 import { executable, type Command } from './process.js';
 
 export interface Plugin { name: string; version: string; source: 'managed' | 'PATH'; path: string; command: Command }
@@ -40,7 +40,7 @@ export function discover(home = pluginHome(), path = process.env.PATH ?? ''): Pl
       if (!file.startsWith('botz-')) continue;
       const name = file.slice(5).replace(process.platform === 'win32' ? /\.(exe|cmd|bat|com)$/i : /$^/, '');
       const binary = resolve(dir, file);
-      if (!validName(name) || plugins.has(name) || !executable(binary)) continue;
+      if (!discoverablePathPluginName(name) || plugins.has(name) || !executable(binary)) continue;
       let root: string;
       try { root = dirname(realpathSync(binary)); } catch { continue; }
       let plugin: Plugin | undefined;

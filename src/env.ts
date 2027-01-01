@@ -1,11 +1,10 @@
-import { authOrigin } from './auth/origin.js';
+import { activeIssuer } from './auth/origin.js';
 import { resolveAccessToken, contextFromStores } from './auth/session.js';
-import { readConfig } from './config.js';
 
 /** Environment passed to extension subprocesses (never pass tokens via argv). */
 export async function extensionEnv(base: NodeJS.ProcessEnv = process.env): Promise<NodeJS.ProcessEnv> {
   const token = await resolveAccessToken();
-  const issuer = authOrigin(readConfig().issuer);
+  const issuer = activeIssuer();
   const { org, project } = contextFromStores();
   const env: NodeJS.ProcessEnv = { ...base };
   if (token) env.BOTZ_AUTH_TOKEN = token;

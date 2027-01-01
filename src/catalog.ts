@@ -27,10 +27,11 @@ export const installAliases: Readonly<Record<string, string>> = Object.freeze({
   swarm: 'mcp-swarm',
 });
 
-export const reserved = new Set([
+/** Core CLI subcommands — no `botz-<name>` on PATH may use these stems (catalog extensions like analysis / mcp-swarm are allowed). */
+export const blockedPathPluginNames = new Set([
   'serve', 'plugins', 'help',
   'login', 'logout', 'whoami', 'auth', 'org', 'project', 'context', 'config', 'update', 'version',
-  'analysis', 'swarm', 'mcp-swarm', 'mcp',
+  'mcp', 'swarm',
 ]);
 
 const commandToPlugin = new Map<string, string>();
@@ -48,6 +49,11 @@ export function resolveCatalogName(name: string): string | undefined {
   return installAliases[name];
 }
 
+export function discoverablePathPluginName(name: string): boolean {
+  return /^[a-zA-Z0-9][a-zA-Z0-9-]*$/.test(name) && !blockedPathPluginNames.has(name);
+}
+
+/** @deprecated use discoverablePathPluginName */
 export function validName(name: string): boolean {
-  return /^[a-zA-Z0-9][a-zA-Z0-9-]*$/.test(name) && !reserved.has(name);
+  return discoverablePathPluginName(name);
 }
