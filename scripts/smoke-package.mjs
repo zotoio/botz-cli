@@ -18,7 +18,14 @@ try {
   const manifest = JSON.parse(readFileSync(join(pkg, 'package.json'), 'utf8'));
   assert.deepEqual(manifest.bin, { botz: './dist/cli.js' });
   assert.ok(!readdirSync(pkg).includes('src'));
-  assert.ok(readdirSync(join(pkg, 'dist')).every(file => file.endsWith('.js')), 'Only compiled JavaScript may be shipped');
+  const onlyJs = (dir) => {
+    for (const entry of readdirSync(dir, { withFileTypes: true })) {
+      const path = join(dir, entry.name);
+      if (entry.isDirectory()) onlyJs(path);
+      else assert.ok(entry.name.endsWith('.js'), `Only compiled JavaScript may be shipped: ${path}`);
+    }
+  };
+  onlyJs(join(pkg, 'dist'));
   assert.ok(!manifest.dependencies);
   const entry = join(pkg, manifest.bin.botz);
   const home = join(root, 'plugins');
