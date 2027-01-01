@@ -11,6 +11,7 @@ import { dispatchPlugin } from './dispatch.js';
 import { runMcpServer, printMcpHelp } from './mcp-server.js';
 import { runUpdate, runPluginsUpdate } from './update.js';
 import { removePlugin } from './plugins-remove.js';
+import { MCP_PLUGIN_INSTALL_MESSAGE } from './mcp-install-hints.js';
 
 const CORE_COMMANDS = new Set([
   'login', 'logout', 'whoami', 'auth', 'org', 'project', 'context', 'config',
@@ -27,9 +28,7 @@ async function handlePlugins(args: string[]): Promise<number> {
     const raw = args.shift();
     if (!raw) throw new Error('Usage: botz plugins install <name> [--version <version>] [--source [--ref <ref>]]');
     if (raw === 'mcp') {
-      throw new Error(
-        'botz-mcp is a Python server, not an npm extension. Install botz-mcp via pip/uvx/Docker, then run: botz mcp',
-      );
+      throw new Error(MCP_PLUGIN_INSTALL_MESSAGE);
     }
     const name = resolveCatalogName(raw);
     if (!name) throw new Error(`Unknown extension '${raw}'. Run botz plugins search.`);

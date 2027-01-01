@@ -1,11 +1,8 @@
 import { chmodSync, existsSync, mkdirSync, readFileSync, unlinkSync, writeFileSync } from 'node:fs';
 import { dirname } from 'node:path';
-import { spawnSync } from 'node:child_process';
 import type { StoredTokens } from './types.js';
 import { authTokenPath } from './paths.js';
-
-const SERVICE = 'botz-auth';
-const ACCOUNT = 'default';
+import { platformKeychainAdapter } from './keychain.js';
 
 export type TokenBackend = 'keychain' | 'file';
 
@@ -13,49 +10,21 @@ function preferKeychain(): boolean {
   const forced = process.env.BOTZ_AUTH_TOKEN_STORE?.toLowerCase();
   if (forced === 'file') return false;
   if (forced === 'keychain') return true;
-  return process.platform !== 'win32';
+  return true;
 }
 
 function keychainGet(): StoredTokens | null {
-  if (process.platform === 'darwin') {
-    const result = spawnSync('security', [
-      'find-generic-password', '-s', SERVICE, '-a', ACCOUNT, '-w',
-    ], { encoding: 'utf8' });
-    if (result.status !== 0 || !result.stdout.trim()) return null;
-    try { return JSON.parse(result.stdout.trim()) as StoredTokens; } catch { return null; }
-  }
-  if (process.platform === 'linux') {
-    const result = spawnSync('secret-tool', ['lookup', 'service', SERVICE, 'account', ACCOUNT], { encoding: 'utf8' });
-    if (result.status !== 0 || !result.stdout.trim()) return null;
-    try { return JSON.parse(result.stdout.trim()) as StoredTokens; } catch { return null; }
-  }
-  return null;
+  const raw = platformKeychainAdapter().get();
+  if (!raw) return null;
+  try { return JSON.parse(raw) as StoredTokens; } catch { return null; }
 }
 
 function keychainSet(tokens: StoredTokens): boolean {
-  const payload = JSON.stringify(tokens);
-  if (process.platform === 'darwin') {
-    spawnSync('security', ['delete-generic-password', '-s', SERVICE, '-a', ACCOUNT], { stdio: 'ignore' });
-    const result = spawnSync('security', [
-      'add-generic-password', '-s', SERVICE, '-a', ACCOUNT, '-w', payload, '-U',
-    ], { encoding: 'utf8' });
-    return result.status === 0;
-  }
-  if (process.platform === 'linux') {
-    const result = spawnSync('secret-tool', [
-      'store', '--label=Botz CLI auth', 'service', SERVICE, 'account', ACCOUNT,
-    ], { input: payload, encoding: 'utf8' });
-    return result.status === 0;
-  }
-  return false;
+  return platformKeychainAdapter().set(JSON.stringify(tokens));
 }
 
 function keychainClear(): void {
-  if (process.platform === 'darwin') {
-    spawnSync('security', ['delete-generic-password', '-s', SERVICE, '-a', ACCOUNT], { stdio: 'ignore' });
-  } else if (process.platform === 'linux') {
-    spawnSync('secret-tool', ['clear', 'service', SERVICE, 'account', ACCOUNT], { stdio: 'ignore' });
-  }
+  platformKeychainAdapter().clear();
 }
 
 function fileLoad(path = authTokenPath()): StoredTokens | null {
@@ -108,9 +77,9 @@ export function clearTokens(): void {
 
 export function tokenStorageLabel(backend: TokenBackend): string {
   if (backend === 'keychain') {
-    return process.platform === 'darwin'
-      ? 'OS keychain (service: botz-auth)'
-      : 'secret-service keyring (service: botz-auth)';
+    if (process.platform === 'darwin') return 'OS keychain (service: botz-auth)';
+    if (process.platform === 'win32') return 'Windows Credential Manager (service: botz-auth)';
+    return 'secret-service keyring (service: botz-auth)';
   }
   return `${authTokenPath()} (mode 0600)`;
 }

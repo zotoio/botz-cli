@@ -1,16 +1,12 @@
 import { forward, which } from './process.js';
+import { MCP_PLUGIN_INSTALL_MESSAGE } from './mcp-install-hints.js';
 
 const MCP_HELP = `Usage: botz mcp [serve] [args]
        botz serve [args]
 
 Start the botz-mcp HTTP MCP server.
 
-If botz-mcp is on PATH, it is run directly. Otherwise tries, in order:
-  uvx botz-mcp
-  pipx run botz-mcp
-  docker run (image botz-mcp or ghcr.io/zotoio/botz-mcp)
-
-Install botz-mcp separately; the core does not bundle the server.`;
+${MCP_PLUGIN_INSTALL_MESSAGE}`;
 
 export function printMcpHelp(): void {
   console.log(MCP_HELP);

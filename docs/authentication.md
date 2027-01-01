@@ -12,7 +12,17 @@ botz login --org acme       # hint org for tenant routing
 
 Tokens are stored in the **OS keychain** when available (`service: botz-auth`, Linux `secret-tool`, macOS Keychain). If the keychain is unavailable or `BOTZ_AUTH_TOKEN_STORE=file`, tokens are written to `~/.config/botz/auth.json` with mode `0600`. Short-lived access tokens are refreshed automatically using the refresh token; `botz logout` revokes the refresh token.
 
-On first `botz login`, if a plain JSON model-analysis token file exists under `~/.config/model-analysis/`, you are offered a one-time import into the botz store.
+On first `botz login`, botz looks for an existing **model-analysis** session and offers a one-time import into the botz store:
+
+- Plain JSON under `~/.config/model-analysis/` (`auth.json`, `tokens.json`, `session.json`)
+- Linux `secret-tool` entry `service=model-analysis-oauth`
+- **`credentials.enc`** decrypted with `storage.key` (same AES-256-GCM format as [model-analysis-tools](https://github.com/zotoio/model-analysis-tools) `src/secure-store.mjs`)
+
+Imported tokens are for **analysis.botz.ai** until you complete **`botz login`** against auth.botz.ai for unified org SSO. If `credentials.enc` exists but cannot be decrypted, you see: *Run botz login once to sign in through auth.botz.ai.*
+
+### Windows token storage
+
+On Windows, refresh tokens are stored in **Credential Manager** (`service: botz-auth`) via `@napi-rs/keyring`. Set `BOTZ_AUTH_TOKEN_STORE=file` to force `~/.config/botz/auth.json`.
 
 ## Whoami and tokens
 

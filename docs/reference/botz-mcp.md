@@ -6,10 +6,14 @@ Usage: botz mcp [serve] [args]
 
 Start the botz-mcp HTTP MCP server.
 
-If botz-mcp is on PATH, it is run directly. Otherwise tries, in order:
-  uvx botz-mcp
-  pipx run botz-mcp
-  docker run (image botz-mcp or ghcr.io/zotoio/botz-mcp)
+botz-mcp is a Python MCP server, not an npm extension. There is no wrapper package.
 
-Install botz-mcp separately; the core does not bundle the server.
+Install the server yourself, then run: botz mcp  (alias: botz serve)
+
+  pip install -e .              # from https://github.com/zotoio/botz-mcp
+  uvx botz-mcp                  # when available on your Python index
+  pipx run botz-mcp
+  docker run --rm -p 8000:8000 ghcr.io/zotoio/botz-mcp:latest
+
+botz tries, in order: botz-mcp on PATH, uvx, pipx, then Docker.
 ```

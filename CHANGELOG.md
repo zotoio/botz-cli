@@ -8,6 +8,9 @@
 - **Auth propagation:** `BOTZ_AUTH_TOKEN`, `BOTZ_AUTH_ORIGIN`, `BOTZ_ORG`, `BOTZ_PROJECT` for extension subprocesses; `BOTZ_API_KEY` and feature-flagged client credentials for CI.
 - **Docs:** `docs/authentication.md`, `commands.md`, `extensions.md`, `migration.md`, `ci.md`, generated `docs/reference/`.
 - **Tests:** vitest unit/e2e tests with a mock auth server.
+- **Windows:** Credential Manager token storage via `@napi-rs/keyring` (optional dependency).
+- **Migration:** import model-analysis `credentials.enc` when `storage.key` is present (AES-256-GCM parity with model-analysis-tools).
+- **MCP:** `botz plugins install mcp` documents pip/uvx/pipx/Docker install paths (no wrapper package).
 
 ## 0.2.2
 

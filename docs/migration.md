@@ -4,7 +4,7 @@
 
 1. Install the core: `npm install -g @zotoio/botz-cli`
 2. Install analysis: `botz plugins install analysis`
-3. Run `botz login` (import is offered if legacy model-analysis JSON tokens exist).
+3. Run `botz login` (import is offered if legacy model-analysis tokens exist, including `credentials.enc` + `storage.key`).
 4. Use `botz analysis …` instead of `model-analysis …` (same flags). `model-analysis` continues to work.
 
 ## From botz-mcp-swarm / swarm

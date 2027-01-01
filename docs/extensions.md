@@ -9,7 +9,7 @@ Extensions ship as npm packages with a `botz-<name>` executable. The host instal
 | `analysis` | `botz plugins install analysis` | `botz analysis …` |
 | `mcp-swarm` | `botz plugins install mcp-swarm` or `swarm` | `botz swarm …`, `botz mcp-swarm …` |
 
-The **mcp** server (`botz-mcp`) is Python-only today: install it with pip/uvx/Docker, then run `botz mcp` or `botz serve`.
+The **mcp** server (`botz-mcp`) is **not** an npm extension — `botz plugins install mcp` prints install hints instead of contacting the registry. There is no wrapper package. Install Python `botz-mcp` yourself (pip, uvx, pipx, or Docker); `botz mcp` and `botz serve` detect those tools automatically.
 
 ## Dispatch contract
 
