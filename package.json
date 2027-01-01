@@ -32,12 +32,16 @@
   "scripts": {
     "build": "node scripts/clean.mjs && tsc && node scripts/executable.mjs",
     "lint": "tsc --noEmit",
-    "test": "pnpm build && node --test tests/*.test.mjs",
+    "test": "pnpm build && node --test tests/*.test.mjs && vitest run",
+    "test:unit": "vitest run",
+    "docs:reference": "node scripts/generate-reference.mjs",
+    "check:reference": "node scripts/generate-reference.mjs && git diff --exit-code docs/reference",
     "prepack": "pnpm build",
     "check:release": "node scripts/check-release.mjs"
   },
   "devDependencies": {
     "@types/node": "^22.13.10",
-    "typescript": "^5.8.2"
+    "typescript": "^5.8.2",
+    "vitest": "^3.2.4"
   }
 }

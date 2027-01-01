@@ -1,6 +1,6 @@
 import { existsSync, mkdirSync, mkdtempSync, readFileSync, readdirSync, renameSync, rmSync, writeFileSync } from 'node:fs';
 import { join, resolve } from 'node:path';
-import { catalog } from './catalog.js';
+import { catalog, resolveCatalogName } from './catalog.js';
 import { packagePlugin, pluginHome } from './plugins.js';
 import { run, tool } from './process.js';
 
@@ -54,8 +54,10 @@ export function transaction(name: string, prepare: (stage: string) => void, home
   }
 }
 export function install(name: string, options: InstallOptions): void {
-  const extension = catalog[name];
+  const resolved = resolveCatalogName(name) ?? name;
+  const extension = catalog[resolved];
   if (!extension) throw new Error(`Unknown extension '${name}'. Run botz plugins search.`);
+  name = resolved;
   const npm = tool('npm');
   let installedVersion = "";
   transaction(name, stage => {

@@ -1,5 +1,14 @@
 # Changelog
 
+## Unreleased
+
+- **Unified platform CLI:** `botz login`, `logout`, `whoami`, `auth token`, loopback and device-code flows against auth.botz.ai (`BOTZ_AUTH_ORIGIN`), OS keychain with file fallback, automatic refresh.
+- **Context:** `botz context use/show`, `org use`, `project use`, `config get|set|list`, `update --check` for managed extensions.
+- **Tools:** `botz analysis`, `botz swarm` (alias of mcp-swarm), `botz mcp` (+ `serve`); catalog entries for `analysis` and install alias `swarm`.
+- **Auth propagation:** `BOTZ_AUTH_TOKEN`, `BOTZ_AUTH_ORIGIN`, `BOTZ_ORG`, `BOTZ_PROJECT` for extension subprocesses; `BOTZ_API_KEY` and feature-flagged client credentials for CI.
+- **Docs:** `docs/authentication.md`, `commands.md`, `extensions.md`, `migration.md`, `ci.md`, generated `docs/reference/`.
+- **Tests:** vitest unit/e2e tests with a mock auth server.
+
 ## 0.2.2
 
 - Compare plugin working directories by real path so tests pass on macOS temporary directories, and cover running from a symlinked directory.
