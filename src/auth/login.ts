@@ -7,6 +7,7 @@ import { saveTokens, tokenStorageLabel } from './store.js';
 import { authOrigin } from './origin.js';
 import type { StoredTokens } from './types.js';
 import { offerModelAnalysisImport } from './migrate.js';
+import { writeConfig } from '../config.js';
 
 export interface LoginOptions {
   issuer?: string;
@@ -91,6 +92,7 @@ export async function loginLoopback(options: LoginOptions = {}): Promise<StoredT
     issuer,
     client_id: clientId,
   }, options.org);
+  writeConfig({ issuer });
   const backend = saveTokens(tokens);
   await offerModelAnalysisImport();
   console.log(`✓ Signed in`);
@@ -126,6 +128,7 @@ export async function loginDevice(options: LoginOptions = {}): Promise<StoredTok
         issuer,
         client_id: clientId,
       }, options.org);
+      writeConfig({ issuer });
       const backend = saveTokens(tokens);
       await offerModelAnalysisImport();
       console.log('✓ Approved. Signed in');

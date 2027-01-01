@@ -7,7 +7,7 @@ import { printMainHelp, printVersion, coreVersion } from './help.js';
 import {
   runLogin, handleLogout, handleWhoami, handleAuth, handleOrg, handleProject, handleContext, handleConfig,
 } from './commands/account.js';
-import { dispatchPlugin } from './dispatch.js';
+import { dispatchCommand } from './dispatch.js';
 import { runMcpServer, printMcpHelp } from './mcp-server.js';
 import { runUpdate, runPluginsUpdate } from './update.js';
 import { removePlugin } from './plugins-remove.js';
@@ -98,7 +98,7 @@ async function main(args: string[]): Promise<number> {
     const topic = args[0];
     if (topic === 'mcp') { printMcpHelp(); return 0; }
     if (topic && !topic.startsWith('-')) {
-      return dispatchPlugin(topic, args.slice(1));
+      return dispatchCommand(topic, args.slice(1));
     }
     printMainHelp();
     return 0;
@@ -129,7 +129,7 @@ async function main(args: string[]): Promise<number> {
     throw new Error(`Unhandled core command '${command}'`);
   }
 
-  return dispatchPlugin(command, args);
+  return dispatchCommand(command, args);
 }
 
 try {

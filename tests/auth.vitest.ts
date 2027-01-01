@@ -79,4 +79,33 @@ describe('extension env', () => {
     delete process.env.BOTZ_API_KEY;
     delete process.env.BOTZ_ORG;
   });
+
+  it('uses signed-in issuer for extensions when BOTZ_AUTH_ORIGIN is unset', async () => {
+    delete process.env.BOTZ_AUTH_ORIGIN;
+    const customIssuer = `${mock.origin}/custom-tenant`;
+    const { saveTokens } = await import('../dist/auth/store.js');
+    saveTokens({ access_token: 'a', refresh_token: 'r', issuer: customIssuer });
+    const { extensionEnv } = await import('../dist/env.js');
+    const env = await extensionEnv({});
+    expect(env.BOTZ_AUTH_ISSUER).toBe(customIssuer);
+    expect(env.BOTZ_AUTH_ORIGIN).toBe(customIssuer);
+    process.env.BOTZ_AUTH_ORIGIN = mock.origin;
+  });
+});
+
+describe('logout', () => {
+  it('clears local tokens even when revoke fails', async () => {
+    const { saveTokens, loadTokens } = await import('../dist/auth/store.js');
+    saveTokens({
+      access_token: 'a',
+      refresh_token: 'refresh_mock',
+      issuer: 'http://127.0.0.1:1',
+    });
+    mock.server.close();
+    const { logoutSession } = await import('../dist/auth/session.js');
+    await logoutSession();
+    expect(loadTokens().tokens).toBeFalsy();
+    mock = await startMockAuthServer();
+    process.env.BOTZ_AUTH_ORIGIN = mock.origin;
+  });
 });

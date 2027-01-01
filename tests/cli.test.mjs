@@ -59,19 +59,42 @@ for (const linked of [false, true]) test(`forwards literal arguments, cwd, envir
   assert.equal(result.status, 23, result.stderr);
   assert.deepEqual(JSON.parse(result.stdout), { args, cwd: realpathSync(root), plugin: 'mcp-swarm', custom: 'inherited' });
 });
-test('managed install wins over PATH; first PATH executable wins and reserved names are excluded', { skip: process.platform === 'win32' }, t => {
+test('managed install wins over PATH; catalog names on PATH are discovered; core names blocked', { skip: process.platform === 'win32' }, t => {
   const root = fixture(t);
   const a = join(root, 'a'); const b = join(root, 'b');
   mkdirSync(a); mkdirSync(b);
-  for (const dir of [a, b]) for (const name of ['mcp-swarm', 'hello', 'mcp', 'serve']) {
+  for (const dir of [a, b]) for (const name of ['mcp-swarm', 'analysis', 'hello', 'mcp', 'serve']) {
     writeFileSync(join(dir, `botz-${name}`), '#!/bin/sh\nexit 0', { mode: 0o755 });
   }
   mkdirSync(join(a, 'botz-directory'));
   plugin(root);
   const found = discover(root, [a, b].join(delimiter));
-  assert.deepEqual(found.map(p => p.name), ['hello', 'mcp-swarm']);
-  assert.equal(found[0].path, join(a, 'botz-hello'));
-  assert.equal(found[1].source, 'managed');
+  assert.deepEqual(found.map(p => p.name), ['analysis', 'hello', 'mcp-swarm']);
+  assert.equal(found.find(p => p.name === 'hello')?.path, join(a, 'botz-hello'));
+  assert.equal(found.find(p => p.name === 'mcp-swarm')?.source, 'managed');
+  assert.equal(found.find(p => p.name === 'analysis')?.source, 'PATH');
+});
+test('botz dispatches non-catalog PATH extensions', { skip: process.platform === 'win32' }, t => {
+  const root = fixture(t);
+  const bin = join(root, 'bin');
+  mkdirSync(bin, { recursive: true });
+  writeFileSync(join(bin, 'botz-hello'), `#!${process.execPath}
+console.log(JSON.stringify({ plugin: process.env.BOTZ_PLUGIN, hello: process.argv.slice(2) }));`, { mode: 0o755 });
+  const result = invoke(['hello', 'world'], root, { PATH: bin, BOTZ_PLUGIN_HOME: join(root, 'empty-plugins') });
+  assert.equal(result.status, 0, result.stderr);
+  assert.deepEqual(JSON.parse(result.stdout), { plugin: 'hello', hello: ['world'] });
+});
+test('botz analysis uses PATH binary when not managed', { skip: process.platform === 'win32' }, t => {
+  const root = fixture(t);
+  const bin = join(root, 'bin');
+  mkdirSync(bin, { recursive: true });
+  writeFileSync(join(bin, 'botz-analysis'), `#!${process.execPath}
+process.stdout.write('path-analysis\\n');`, { mode: 0o755 });
+  const emptyHome = join(root, 'empty-plugins');
+  mkdirSync(emptyHome, { recursive: true });
+  const result = invoke(['analysis'], root, { PATH: bin, BOTZ_PLUGIN_HOME: emptyHome });
+  assert.equal(result.status, 0, result.stderr);
+  assert.equal(result.stdout.trim(), 'path-analysis');
 });
 test('package bins cannot escape the installed package', t => {
   const root = fixture(t);

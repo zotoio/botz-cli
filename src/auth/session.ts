@@ -76,10 +76,18 @@ export async function fetchUserInfo(issuer?: string): Promise<UserInfo | null> {
 export async function logoutSession(issuer?: string): Promise<void> {
   const { tokens } = loadTokens();
   const base = issuer ?? tokens?.issuer ?? authOrigin(readConfig().issuer);
-  if (tokens?.refresh_token) {
-    await postForm(new URL('/oauth/revoke', base), { token: tokens.refresh_token });
+  const refresh = tokens?.refresh_token;
+  try {
+    if (refresh) {
+      try {
+        await postForm(new URL('/oauth/revoke', base), { token: refresh });
+      } catch {
+        // Revoke is best-effort when the auth server is unreachable.
+      }
+    }
+  } finally {
+    clearTokens();
   }
-  clearTokens();
 }
 
 export function contextFromStores(): { org?: string; project?: string } {
